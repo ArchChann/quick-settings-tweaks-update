@@ -16,13 +16,16 @@ Fork of [qwreey/quick-settings-tweaks](https://github.com/qwreey/quick-settings-
 Download the zip from [Releases](https://github.com/ArchChann/quick-settings-tweaks-update/releases), then run:
 ```bash
 gnome-extensions install --force quick-settings-tweaks@qwreey.shell-extension.zip
-gnome-extensions enable quick-settings-tweaks@qwreey
 ```
 
 **Compile from source** (needs `node`, `npm`, `zip`):
 ```bash
 ./build.sh
 gnome-extensions install --force target/quick-settings-tweaks@qwreey.shell-extension.zip
+```
+
+Log out and log back in, then enable:
+```bash
 gnome-extensions enable quick-settings-tweaks@qwreey
 ```
 
@@ -30,8 +33,6 @@ gnome-extensions enable quick-settings-tweaks@qwreey
 ```bash
 gnome-extensions uninstall quick-settings-tweaks@qwreey
 ```
-
-Log out and log back in after installing.
 
 ## Features
 
