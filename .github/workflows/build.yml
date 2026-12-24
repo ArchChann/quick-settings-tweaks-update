@@ -12,11 +12,10 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt update
-          DEBIAN_FRONTEND=noninteractive sudo apt install -y gettext gnome-shell
+          DEBIAN_FRONTEND=noninteractive sudo apt install -y gettext libglib2.0-bin zip
       - name: Build extension
         run: |
-          npm i
-          ./install.sh build
+          ./build.sh
       - name: Archive current compilation
         uses: actions/upload-artifact@v4
         with:
