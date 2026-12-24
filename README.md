@@ -19,7 +19,7 @@ Quick Settings Tweaks lets you add Media Controls, Notifications, and Volume Mix
 - **Other GNOME 51 API updates:**
   - `VolumeMixer`: uses `slider.menu.open({ animate: true })` on GNOME 51+ and `slider.menu.open(true)` on GNOME 48–50.
   - `gesture.ts`: replaced `event.get_device()` with `event.get_source_device()`.
-  - `media.ts`: ensured `DBusProxy` is instantiated with `new` for GNOME 51's `Gio.DBusProxy.makeProxyWrapper()` class return.
+  - `media.ts`: removed the obsolete `@ts-expect-error` comment on `new DBusProxy(...)` now that updated `@girs/gjs` types reflect `Gio.DBusProxy.makeProxyWrapper()` returning a class.
   - Updated `@girs/gjs` (`^5.6.0`) and `@girs/gnome-shell` (`^51.0.1`).
 
 ---
@@ -28,9 +28,8 @@ Quick Settings Tweaks lets you add Media Controls, Notifications, and Volume Mix
 
 ### Option 1: Automated Script (Recommended)
 
-Use [setup.sh](setup.sh) to handle everything automatically.
+Use [setup.sh](setup.sh) to build from source, install, compile schemas, and enable the extension automatically.
 
-#### From source
 ```bash
 chmod +x setup.sh
 ./setup.sh
@@ -41,11 +40,10 @@ Required packages (if not already installed):
 - **Fedora:** `sudo dnf install nodejs npm gnome-shell glib2 gettext unzip`
 - **Ubuntu/Debian:** `sudo apt install nodejs npm gnome-shell libglib2.0-bin gettext unzip`
 
-#### From a pre-built zip (no Node.js required)
-```bash
-chmod +x setup.sh
-./setup.sh --zip path/to/quick-settings-tweaks@qwreey.shell-extension.zip
-```
+> **Note:** No pre-built `.zip` file is included in this repository (and `target/` is gitignored). If you build a zip locally with `./install.sh build` (saved to `target/quick-settings-tweaks@qwreey.shell-extension.zip`) or obtain one separately, you can install it without Node.js using:
+> ```bash
+> ./setup.sh --zip path/to/quick-settings-tweaks@qwreey.shell-extension.zip
+> ```
 
 #### Uninstall
 ```bash
@@ -56,33 +54,17 @@ After installing, **log out and log back in** to your GNOME session.
 
 ---
 
-### Option 2: Manual Installation (from zip)
-
-1. Extract the zip so that `metadata.json` and `extension.js` sit **directly** inside:
-   ```text
-   ~/.local/share/gnome-shell/extensions/quick-settings-tweaks@qwreey/
-   ```
-   > **Important:** The folder name must be exactly `quick-settings-tweaks@qwreey` (not `quick-settings-tweaks@qwreey.shell-extension`).
-
-2. Compile the GSettings schema:
-   ```bash
-   glib-compile-schemas ~/.local/share/gnome-shell/extensions/quick-settings-tweaks@qwreey/schemas
-   ```
-
-3. Enable the extension, then log out and log back in:
-   ```bash
-   gnome-extensions enable quick-settings-tweaks@qwreey
-   ```
-
----
-
-### Option 3: Build Manually
+### Option 2: Build Manually
 
 ```bash
 npm install
 ./install.sh build
 ./install.sh install-enable
 ```
+
+`./install.sh build` packages the extension to `target/quick-settings-tweaks@qwreey.shell-extension.zip` (ignored by Git).
+
+After installing, **log out and log back in** to your GNOME session.
 
 ---
 
