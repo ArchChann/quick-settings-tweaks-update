@@ -26,43 +26,39 @@ Quick Settings Tweaks lets you add Media Controls, Notifications, and Volume Mix
 
 ## Installation
 
-### Option 1: Automated Script (Recommended)
+### Option 1: Download from GitHub Releases (Recommended)
 
-Use [setup.sh](setup.sh) to build from source, install, compile schemas, and enable the extension automatically.
+Download `quick-settings-tweaks@qwreey.shell-extension.zip` from the [Releases](https://github.com/ArchChann/quick-settings-tweaks-update/releases) page, then install it with:
 
 ```bash
 chmod +x setup.sh
-./setup.sh
+./setup.sh --zip quick-settings-tweaks@qwreey.shell-extension.zip
 ```
 
-Required packages (if not already installed):
-- **Arch Linux:** `sudo pacman -S nodejs npm gnome-shell glib2 gettext unzip`
-- **Fedora:** `sudo dnf install nodejs npm gnome-shell glib2 gettext unzip`
-- **Ubuntu/Debian:** `sudo apt install nodejs npm gnome-shell libglib2.0-bin gettext unzip`
+### Option 2: Compile from Source (no GNOME Shell required)
 
-> **Note:** No pre-built `.zip` file is included in this repository (and `target/` is gitignored). If you build a zip locally with `./install.sh build` (saved to `target/quick-settings-tweaks@qwreey.shell-extension.zip`) or obtain one separately, you can install it without Node.js using:
-> ```bash
-> ./setup.sh --zip path/to/quick-settings-tweaks@qwreey.shell-extension.zip
-> ```
+Use [build.sh](build.sh) to compile TypeScript, Sass, and pack the extension zip using only `node`, `npm`, and `zip`:
+
+```bash
+chmod +x build.sh
+./build.sh
+```
+
+Output: `target/quick-settings-tweaks@qwreey.shell-extension.zip` (ignored by Git).
+
+> **Optional tools during build:** If `msgfmt` (gettext) or `glib-compile-schemas` (glib2) are installed, `build.sh` also compiles translations and schemas automatically. Otherwise, schemas are compiled during installation (`./setup.sh --zip ...` or `glib-compile-schemas`).
+
+To install the compiled zip on a GNOME desktop:
+
+```bash
+chmod +x setup.sh
+./setup.sh --zip target/quick-settings-tweaks@qwreey.shell-extension.zip
+```
 
 #### Uninstall
 ```bash
 ./setup.sh --uninstall
 ```
-
-After installing, **log out and log back in** to your GNOME session.
-
----
-
-### Option 2: Build Manually
-
-```bash
-npm install
-./install.sh build
-./install.sh install-enable
-```
-
-`./install.sh build` packages the extension to `target/quick-settings-tweaks@qwreey.shell-extension.zip` (ignored by Git).
 
 After installing, **log out and log back in** to your GNOME session.
 
