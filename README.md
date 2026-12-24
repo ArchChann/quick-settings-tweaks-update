@@ -1,96 +1,47 @@
 # Quick Settings Tweaks (GNOME 48–51 Fork)
 
-> **Fork Notice:** This repository is a fork of the original [qwreey/quick-settings-tweaks](https://github.com/qwreey/quick-settings-tweaks.git) project, updated to restore compatibility with **GNOME Shell 49, 50, and 51** (verified on **Arch Linux with GNOME 51**). All original credit goes to [qwreey](https://github.com/qwreey) and the upstream contributors.
+Fork of [qwreey/quick-settings-tweaks](https://github.com/qwreey/quick-settings-tweaks) updated for **GNOME Shell 48–51**.
 
-<div align="center">
+## What's Fixed
 
-### Let's tweak GNOME Quick Settings!
+- `shell-version`: `["48", "49", "50", "51"]`.
+- `RoundClipEffect`: uses `Clutter.ShaderEffect` on GNOME 51+ (keeps `Shell.GLSLEffect` on 48–50) and fixes `bounds[4]` bug.
+- Notifications DND toggle: GSettings-backed `St.Button` synced to `org.gnome.desktop.notifications` (`show-banners`), `St.ButtonMask.PRIMARY`.
+- Overlay menu positioning: horizontal `BindConstraint` centered and clamped negative `offsetY`.
+- GNOME 51 API updates (`VolumeMixer` `menu.open({ animate: true })`, `event.get_source_device()`, `@girs/gjs` `^5.6.0`, `@girs/gnome-shell` `^51.0.1`).
 
-Quick Settings Tweaks lets you add Media Controls, Notifications, and Volume Mixer widgets to the GNOME Quick Settings panel, customize the layout, and hide unused toggles.
+## Install
 
-</div>
-
-## What's Fixed in This Fork
-
-- **GNOME Shell 50 & 51 metadata support** (`shell-version`: `["48", "49", "50", "51"]`).
-- **Removed `Shell.GLSLEffect` (GNOME 51):** `RoundClipEffect` now uses `Clutter.ShaderEffect` with `vfunc_get_static_snippet()` and name-based uniforms on GNOME 51+, while keeping `Shell.GLSLEffect` on GNOME 48–50. Also fixes an out-of-bounds index bug (`bounds[4]`) in `max_radius`.
-- **Notifications DND toggle (GNOME 49–51):** Replaced the removed/changed `DoNotDisturbSwitch` with a GSettings-backed `St.Button` synced to `org.gnome.desktop.notifications` (`show-banners`) with proper signal cleanup. Updated `St.ButtonMask.ONE` to `St.ButtonMask.PRIMARY`.
-- **Overlay menu positioning (GNOME 49–50):** Added horizontal `BindConstraint` (`xconstraint`) with center alignment and clamped negative `offsetY`.
-- **Other GNOME 51 API updates:**
-  - `VolumeMixer`: uses `slider.menu.open({ animate: true })` on GNOME 51+ and `slider.menu.open(true)` on GNOME 48–50.
-  - `gesture.ts`: replaced `event.get_device()` with `event.get_source_device()`.
-  - `media.ts`: removed the obsolete `@ts-expect-error` comment on `new DBusProxy(...)` now that updated `@girs/gjs` types reflect `Gio.DBusProxy.makeProxyWrapper()` returning a class.
-  - Updated `@girs/gjs` (`^5.6.0`) and `@girs/gnome-shell` (`^51.0.1`).
-
----
-
-## Installation
-
-### Option 1: Download from GitHub Releases (Recommended)
-
-Download `quick-settings-tweaks@qwreey.shell-extension.zip` from the [Releases](https://github.com/ArchChann/quick-settings-tweaks-update/releases) page, then install it with:
-
+**From Release zip:**
 ```bash
-chmod +x setup.sh
 ./setup.sh --zip quick-settings-tweaks@qwreey.shell-extension.zip
 ```
+Download the zip from [Releases](https://github.com/ArchChann/quick-settings-tweaks-update/releases).
 
-### Option 2: Compile from Source (no GNOME Shell required)
-
-Use [build.sh](build.sh) to compile TypeScript, Sass, and pack the extension zip using only `node`, `npm`, and `zip`:
-
+**Compile from source** (needs `node`, `npm`, `zip`):
 ```bash
-chmod +x build.sh
 ./build.sh
-```
-
-Output: `target/quick-settings-tweaks@qwreey.shell-extension.zip` (ignored by Git).
-
-> **Optional tools during build:** If `msgfmt` (gettext) or `glib-compile-schemas` (glib2) are installed, `build.sh` also compiles translations and schemas automatically. Otherwise, schemas are compiled during installation (`./setup.sh --zip ...` or `glib-compile-schemas`).
-
-To install the compiled zip on a GNOME desktop:
-
-```bash
-chmod +x setup.sh
 ./setup.sh --zip target/quick-settings-tweaks@qwreey.shell-extension.zip
 ```
 
-#### Uninstall
+**Uninstall:**
 ```bash
 ./setup.sh --uninstall
 ```
 
-After installing, **log out and log back in** to your GNOME session.
-
----
-
-## Troubleshooting
-
-If the extension fails to load or shows an error, check GNOME Shell logs:
-
-```bash
-journalctl /usr/bin/gnome-shell -n 50 --no-pager | grep -i -E "qstweaks|quick-settings-tweaks|error"
-```
-
-Common issues:
-- **`Error opening directory .../schemas`:** Check that the extension folder is named `quick-settings-tweaks@qwreey`.
-- **`Permission denied` during build:** Ensure your current user owns the repository directory (`sudo chown -R "$USER:$USER" .`).
-- **Missing schema error:** Run `glib-compile-schemas ~/.local/share/gnome-shell/extensions/quick-settings-tweaks@qwreey/schemas`.
-
----
+Log out and log back in after installing.
 
 ## Features
 
-| With this extension, you can... | How it appears |
-|:-------------------------------|:--------------:|
-| **Add the Media Controls Widget**<br>Control music and videos directly from Quick Settings with cover-art gradient colors. | <img src=".github/images/media-control.png" width="600px" alt="Media controls widget screenshot"> |
-| **Add the Volume Mixer Widget**<br>Adjust per-application volumes directly from the Quick Settings sound menu. | <img src=".github/images/volume-mixer.png" width="600px" alt="Volume mixer widget screenshot"> |
-| **Add the Notifications Widget**<br>View and manage notifications inside Quick Settings. | <img src=".github/images/notifications.png" width="600px" alt="Notifications widget screenshot"> |
-| **Customize Layout**<br>Hide, reorder, and style panel indicators and Quick Settings toggles. | <img src=".github/images/layout.png" width="600px" alt="Layout screenshot"> |
-| **Overlay Menu Layout**<br>Display sub-menus as overlays with customizable width, anchor, and animation. | <img src=".github/images/overlay.png" width="600px" alt="Overlay menu screenshot"> |
+| Feature | Preview |
+|:--------|:-------:|
+| **Media Controls** | <img src=".github/images/media-control.png" width="600px" alt="Media controls widget screenshot"> |
+| **Volume Mixer** | <img src=".github/images/volume-mixer.png" width="600px" alt="Volume mixer widget screenshot"> |
+| **Notifications** | <img src=".github/images/notifications.png" width="600px" alt="Notifications widget screenshot"> |
+| **Customize Layout** | <img src=".github/images/layout.png" width="600px" alt="Layout screenshot"> |
+| **Overlay Menu** | <img src=".github/images/overlay.png" width="600px" alt="Overlay menu screenshot"> |
 
 ## Credits
 
-- Upstream project: [https://github.com/qwreey/quick-settings-tweaks.git](https://github.com/qwreey/quick-settings-tweaks.git)
-- Original author: [qwreey](https://github.com/qwreey)
+- Upstream: [qwreey/quick-settings-tweaks](https://github.com/qwreey/quick-settings-tweaks)
 - License: LGPL-3.0-or-later
