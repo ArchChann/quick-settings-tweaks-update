@@ -8,6 +8,7 @@ import GObject from "gi://GObject"
 import Gio from "gi://Gio"
 import GLib from "gi://GLib"
 import { QuickSlider } from "resource:///org/gnome/shell/ui/quickSettings.js"
+import { PACKAGE_VERSION } from "resource:///org/gnome/shell/misc/config.js"
 import * as Main from "resource:///org/gnome/shell/ui/main.js"
 import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js"
 import * as Volume from "resource:///org/gnome/shell/ui/status/volume.js"
@@ -619,7 +620,11 @@ export class VolumeMixerWidgetFeature extends FeatureBase {
 			(slider.menu as any)._setSettingsVisibility(false)
 			updateMenuSeparators(slider.menu)
 			slider.menu.setHeader("audio-headphones-symbolic", _("Volume Mixer"))
-			slider.menu.open(true)
+			// GNOME Shell 51+ expects an options object for open()
+			if (parseInt(PACKAGE_VERSION) >= 51)
+				slider.menu.open({ animate: true } as any)
+			else
+				slider.menu.open(true as any)
 		})
 		this.maid.destroyJob(this.mixerMenuButton)
 		this.maid.connectJob(slider.menu, "menu-closed", ()=>{

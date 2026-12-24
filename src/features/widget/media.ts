@@ -298,7 +298,6 @@ class Source extends GObject.Object {
 	}
 
 	start() {
-		// @ts-expect-error Type error (DBusProxy is not a class)
 		this._proxy = new DBusProxy(Gio.DBus.session,
 			'org.freedesktop.DBus',
 			'/org/freedesktop/DBus',

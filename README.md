@@ -1,72 +1,118 @@
-# Quick Settings Tweaks [<img src=".github/images/quick-settings-tweaker.png" width="200px" align="right" alt="QuickSettings-Tweaker SkeletonUI">](https://extensions.gnome.org/extension/5446/quick-settings-tweaker/)
+# Quick Settings Tweaks (GNOME 48–51 Fork)
+
+> **Fork Notice:** This repository is a fork of the original [qwreey/quick-settings-tweaks](https://github.com/qwreey/quick-settings-tweaks.git) project, updated to restore compatibility with **GNOME Shell 49, 50, and 51** (verified on **Arch Linux with GNOME 51**). All original credit goes to [qwreey](https://github.com/qwreey) and the upstream contributors.
 
 <div align="center">
 
-### Let's tweak Gnome Quick Settings!
+### Let's tweak GNOME Quick Settings!
 
-[<img src="https://raw.githubusercontent.com/andyholmes/gnome-shell-extensions-badge/master/get-it-on-ego.svg?sanitize=true" alt="Get it on GNOME Extensions" height="100" align="middle">](https://extensions.gnome.org/extension/5446/quick-settings-tweaker/)
-<br>
-<br>
-Quick Settings Tweaker is a Gnome 46+ extension which allows you to customize the new Quick Settings Panel to your liking!
+Quick Settings Tweaks lets you add Media Controls, Notifications, and Volume Mixer widgets to the GNOME Quick Settings panel, customize the layout, and hide unused toggles.
 
 </div>
-<br>
-<br>
+
+## What's Fixed in This Fork
+
+- **GNOME Shell 50 & 51 metadata support** (`shell-version`: `["48", "49", "50", "51"]`).
+- **Removed `Shell.GLSLEffect` (GNOME 51):** `RoundClipEffect` now uses `Clutter.ShaderEffect` with `vfunc_get_static_snippet()` and name-based uniforms on GNOME 51+, while keeping `Shell.GLSLEffect` on GNOME 48–50. Also fixes an out-of-bounds index bug (`bounds[4]`) in `max_radius`.
+- **Notifications DND toggle (GNOME 49–51):** Replaced the removed/changed `DoNotDisturbSwitch` with a GSettings-backed `St.Button` synced to `org.gnome.desktop.notifications` (`show-banners`) with proper signal cleanup. Updated `St.ButtonMask.ONE` to `St.ButtonMask.PRIMARY`.
+- **Overlay menu positioning (GNOME 49–50):** Added horizontal `BindConstraint` (`xconstraint`) with center alignment and clamped negative `offsetY`.
+- **Other GNOME 51 API updates:**
+  - `VolumeMixer`: uses `slider.menu.open({ animate: true })` on GNOME 51+ and `slider.menu.open(true)` on GNOME 48–50.
+  - `gesture.ts`: replaced `event.get_device()` with `event.get_source_device()`.
+  - `media.ts`: ensured `DBusProxy` is instantiated with `new` for GNOME 51's `Gio.DBusProxy.makeProxyWrapper()` class return.
+  - Updated `@girs/gjs` (`^5.6.0`) and `@girs/gnome-shell` (`^51.0.1`).
+
+---
+
+## Installation
+
+### Option 1: Automated Script (Recommended)
+
+Use [setup.sh](setup.sh) to handle everything automatically.
+
+#### From source
+```bash
+chmod +x setup.sh
+./setup.sh
+```
+
+Required packages (if not already installed):
+- **Arch Linux:** `sudo pacman -S nodejs npm gnome-shell glib2 gettext unzip`
+- **Fedora:** `sudo dnf install nodejs npm gnome-shell glib2 gettext unzip`
+- **Ubuntu/Debian:** `sudo apt install nodejs npm gnome-shell libglib2.0-bin gettext unzip`
+
+#### From a pre-built zip (no Node.js required)
+```bash
+chmod +x setup.sh
+./setup.sh --zip path/to/quick-settings-tweaks@qwreey.shell-extension.zip
+```
+
+#### Uninstall
+```bash
+./setup.sh --uninstall
+```
+
+After installing, **log out and log back in** to your GNOME session.
+
+---
+
+### Option 2: Manual Installation (from zip)
+
+1. Extract the zip so that `metadata.json` and `extension.js` sit **directly** inside:
+   ```text
+   ~/.local/share/gnome-shell/extensions/quick-settings-tweaks@qwreey/
+   ```
+   > **Important:** The folder name must be exactly `quick-settings-tweaks@qwreey` (not `quick-settings-tweaks@qwreey.shell-extension`).
+
+2. Compile the GSettings schema:
+   ```bash
+   glib-compile-schemas ~/.local/share/gnome-shell/extensions/quick-settings-tweaks@qwreey/schemas
+   ```
+
+3. Enable the extension, then log out and log back in:
+   ```bash
+   gnome-extensions enable quick-settings-tweaks@qwreey
+   ```
+
+---
+
+### Option 3: Build Manually
+
+```bash
+npm install
+./install.sh build
+./install.sh install-enable
+```
+
+---
+
+## Troubleshooting
+
+If the extension fails to load or shows an error, check GNOME Shell logs:
+
+```bash
+journalctl /usr/bin/gnome-shell -n 50 --no-pager | grep -i -E "qstweaks|quick-settings-tweaks|error"
+```
+
+Common issues:
+- **`Error opening directory .../schemas`:** Check that the extension folder is named `quick-settings-tweaks@qwreey`.
+- **`Permission denied` during build:** Ensure your current user owns the repository directory (`sudo chown -R "$USER:$USER" .`).
+- **Missing schema error:** Run `glib-compile-schemas ~/.local/share/gnome-shell/extensions/quick-settings-tweaks@qwreey/schemas`.
+
+---
 
 ## Features
 
-| <p align="center">With this extension, you can...</p> | How it will appear |
-|:-------------------------------|:--------------------:|
-| <p align="center">**Add the Media Controls Widget**</p><p align="center">Control your music and videos directly from the Quick Settings, instead of the Date Menu.<br><br>For a cooler look, you can also get colors from the cover image and create a gradient.</p> | <img src=".github/images/media-control.png" width="600px" alt="Media controls widget screenshot"> |
-| <p align="center">**Add the Volume Mixer Widget**</p><p align="center">Adjust application volumes, without opening extra application.<br><br>Place the menu button next to the output slider for a compact and natural layout.</p> | <img src=".github/images/volume-mixer.png" width="600px" alt="Volume mixer widget screenshot"> |
-| <p align="center">**Add the Notifications Widget**</p><p align="center">You can check what has been sent to your mailbox or messenger, without missing!</p> | <img src=".github/images/notifications.png" width="600px" alt="Notifications widget screenshot"> |
-| <p align="center">**Layout customize**</p><p align="center">Hide, re-order, re-color your panel and Quick Settings layout<br><br>Make it simple and keep organized!</p> | <img src=".github/images/layout.png" width="600px" alt="Notifications widget screenshot"> |
-| <p align="center">**Overlay menu layout**</p><p align="center">Your Quick Settings panel is too big?<br><br>Try overlay layout! you can customize background and animation style too.</p> | <img src=".github/images/overlay.png" width="600px" alt="Notifications widget screenshot"> |
+| With this extension, you can... | How it appears |
+|:-------------------------------|:--------------:|
+| **Add the Media Controls Widget**<br>Control music and videos directly from Quick Settings with cover-art gradient colors. | <img src=".github/images/media-control.png" width="600px" alt="Media controls widget screenshot"> |
+| **Add the Volume Mixer Widget**<br>Adjust per-application volumes directly from the Quick Settings sound menu. | <img src=".github/images/volume-mixer.png" width="600px" alt="Volume mixer widget screenshot"> |
+| **Add the Notifications Widget**<br>View and manage notifications inside Quick Settings. | <img src=".github/images/notifications.png" width="600px" alt="Notifications widget screenshot"> |
+| **Customize Layout**<br>Hide, reorder, and style panel indicators and Quick Settings toggles. | <img src=".github/images/layout.png" width="600px" alt="Layout screenshot"> |
+| **Overlay Menu Layout**<br>Display sub-menus as overlays with customizable width, anchor, and animation. | <img src=".github/images/overlay.png" width="600px" alt="Overlay menu screenshot"> |
 
-## Sponsor
+## Credits
 
-You can promote and support development by [github sponsor!](https://github.com/sponsors/qwreey) You can help keep this project maintained
-
-Here is my sponsors, thank for your support!
-
-[![sponsors](https://readme-contribs.as93.net/sponsors/qwreey?shape=square&margin=16&perRow=15&title=Qwreey's%20Sponsors&textColor=f5acff&backgroundColor=0e001a&fontFamily=cursive&fontSize=14&limit=90&footerText=none&outerBorderRadius=24)](https://github.com/sponsors/qwreey)
-
-## Stars
-
-[![Star History Chart](https://api.star-history.com/svg?repos=qwreey/quick-settings-tweaks&type=Date)](https://star-history.com/#qwreey/quick-settings-tweaks&Date)
-
-## Development
-
-### Building
-
-> Prerequirements: You need to install nodejs, bash, and gnome-shell for compiling extension from source
-
-You can create development build by executing `TARGET=dev ./install.sh create-release`. make sure run `npm i` first to ensure all build dependencies installed
-
-Or, you can get nightly preview build from [github releases tab](https://github.com/qwreey/quick-settings-tweaks/releases). Build extension from `dev` branch is not encouraged, because the `dev` branch has unchecked bleeding-edge features not guaranteed to work. github-preview build is tested by developer and much stable than building `dev` branch.
-
-### Contribution and Issues
-
-Keep in mind that there may be one or a few developers, but there may be many issues and users. I think you know how to behave with manners without even having to say it.
-
-Please check github [project board page](https://github.com/users/qwreey/projects/2) for issue priority and progress.
-
-#### Raise an issue
-
-If you want to raise an issue, First, **you must search your issue first.** duplicated issue will be closed, and disturb developer's time.
-
-Second, **you must attach a related log files, gnome version and extension version informations.** if you don't provide information much about your issue, it is hard to solve your issue. and to be clear, Please use `[migration]`, `[feature]`, `[bug]` prefix for issue title, It is very useful for searching and organizing issues
-
-And last, **you must use well-formed english** You can use a translator or AI to write it, so avoid wasting time by having the developer translate and take notes. This takes up a surprising amount of the developer's time, making analysis very difficult, especially if the logs are mixed in English and other languages.
-
-#### PR and code contribution
-
-If you want to contribute, **you must pull `dev` branch, Not master branch.** master branch is release branch, because AUR and some user distributions use master branch as build source. **If you create pull-request to master branch, it will be closed.** you should re-open PR to dev branch.
-
-### Testing
-
-![gnome-docker devlopment screenshot](.github/images/dev-preview.png)
-
-You can test extension with command `./install.sh dev`. You will need tigervnc client and docker in host. Tested in arch linux but it should working on any systemd based platform
-
-You can re-build extension by log out and close vnc window or send SIGINT to exit dev docker.
+- Upstream project: [https://github.com/qwreey/quick-settings-tweaks.git](https://github.com/qwreey/quick-settings-tweaks.git)
+- Original author: [qwreey](https://github.com/qwreey)
+- License: LGPL-3.0-or-later
